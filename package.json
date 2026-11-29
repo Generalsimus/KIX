@@ -1,6 +1,6 @@
 {
   "name": "kix",
-  "version": "5.0.0-beta.1",
+  "version": "5.0.0",
   "description": "A small JSX library for building web interfaces, with no virtual DOM and no re-renders.",
   "license": "MIT",
   "author": {

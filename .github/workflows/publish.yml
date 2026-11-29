@@ -3,11 +3,12 @@ name: Auto Patch and Publish
 on:
   push:
     branches: [ master ]
+    # Changes to the workflows only: nothing new to publish.
+    paths-ignore: [ ".github/**" ]
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    if: "!contains(github.event.head_commit.message, 'chore(release)')"
 
     permissions:
       contents: write
@@ -18,7 +19,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -46,17 +46,20 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Bump version (patch)
+      # master is protected (changes go through pull requests), so the version is not committed
+      # back: the next version is the latest on npm + 1 patch, or package.json's version when it
+      # was raised by hand (a new minor / major). A tag marks the released commit.
+      - name: Next version
         run: |
-          # npm outputs "v1.0.13" (with v prefix already)
-          TAG=$(npm version patch --no-git-tag-version)
-          VERSION="${TAG#v}"
-          git add package.json package-lock.json
-          # Remove stale tag from a previous failed run if it exists
-          git tag -d "$TAG" 2>/dev/null || true
-          git push origin ":refs/tags/$TAG" 2>/dev/null || true
-          git commit -m "chore(release): $VERSION [skip ci]"
-          git tag -a "$TAG" -m "chore(release): $VERSION [skip ci]"
+          PKG_NAME=$(node -p "require('./package.json').name")
+          LATEST=$(npm view "$PKG_NAME" version 2>/dev/null || echo 0.0.0)
+          NEXT=$(LATEST="$LATEST" node -p '
+            const own = require("./package.json").version.split("-")[0].split(".").map(Number);
+            const npm = process.env.LATEST.split("-")[0].split(".").map(Number);
+            const raised = own[0] !== npm[0] ? own[0] > npm[0] : own[1] !== npm[1] ? own[1] > npm[1] : own[2] > npm[2];
+            raised ? own.join(".") : [npm[0], npm[1], npm[2] + 1].join(".")')
+          npm version "$NEXT" --no-git-tag-version --allow-same-version
+          echo "VERSION=$NEXT" >> "$GITHUB_ENV"
 
       - name: Publish with Trusted Publishing
         run: |
@@ -68,5 +71,7 @@ jobs:
             npm publish --provenance --access public
           fi
 
-      - name: Push version + tags
-        run: git push --follow-tags
+      - name: Tag the release
+        run: |
+          git tag -a "v$VERSION" -m "Release $VERSION" 2>/dev/null || true
+          git push origin "v$VERSION" || true
