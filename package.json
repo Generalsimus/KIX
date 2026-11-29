@@ -1,70 +1,135 @@
 {
   "name": "kix",
-  "version": "4.0.2",
-  "main": "./web/index.js",
+  "version": "5.0.0-beta.1",
+  "description": "A small JSX library for building web interfaces, with no virtual DOM and no re-renders.",
+  "license": "MIT",
   "author": {
     "name": "soso tsertsvadze",
     "email": "sosotsertsvadze2@gmail.com"
   },
-  "publishConfig": {
-    "tag": "4.0.2",
-    "dist-tag": "4.0.2",
-    "registry":"https://registry.npmjs.org/"
-  },
+  "homepage": "https://kixdev.io/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Generalsimus/KIX.git"
   },
-  "homepage": "https://kixdev.io/",
-  "bin": {
-    "kix": "./dist/index.js",
-    "KIX": "./dist/index.js"
-  },
   "bugs": {
     "url": "https://github.com/Generalsimus/KIX/issues"
   },
-  "exports": {
-    ".": "./web/index.js",
-    "./transformers": "./dist/transformers/index.js"
-  },
-  "preferGlobal": true,
-  "description": "Kix is a platform for building web applications. Kix makes it painless to create interactive UIs. Declarative views make your code more predictable and easier to debug.",
-  "scripts": {
-    "dev": "tsc --watch",
-    "start": "node ./dist/index.js"
-  },
   "keywords": [
     "kix",
-    "javascript",
-    "typescript",
-    "js",
     "jsx",
-    "ts",
     "tsx",
     "dom",
-    "kix-js",
-    "interface",
-    "kid-js",
-    "js-kix",
-    "js-kix",
-    "dev-kit",
+    "reactive",
+    "no-virtual-dom",
     "ui",
-    "website",
-    "js-dom",
-    "kix-dom"
+    "vite-plugin",
+    "webpack-plugin"
   ],
-  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bin": {
+    "kix": "./dist/cli/index.js"
+  },
+  "main": "./dist/runtime/index.js",
+  "types": "./dist/runtime/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/runtime/index.d.ts",
+      "default": "./dist/runtime/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler/index.d.ts",
+      "default": "./dist/compiler/index.js"
+    },
+    "./vite": {
+      "types": "./dist/plugin/vite.d.ts",
+      "default": "./dist/plugin/vite.js"
+    },
+    "./rollup": {
+      "types": "./dist/plugin/rollup.d.ts",
+      "default": "./dist/plugin/rollup.js"
+    },
+    "./webpack": {
+      "types": "./dist/plugin/webpack.d.ts",
+      "default": "./dist/plugin/webpack.js"
+    },
+    "./rspack": {
+      "types": "./dist/plugin/rspack.d.ts",
+      "default": "./dist/plugin/rspack.js"
+    },
+    "./esbuild": {
+      "types": "./dist/plugin/esbuild.d.ts",
+      "default": "./dist/plugin/esbuild.js"
+    },
+    "./svg": {
+      "types": "./svg.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "svg.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.scripts.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:dist": "KIX_DIST=1 vitest run",
+    "test:bundlers": "node scripts/test-bundlers.ts",
+    "test:types": "node scripts/test-types.ts",
+    "bench": "node bench/run.ts",
+    "size": "node scripts/size.ts",
+    "deps:check": "node scripts/deps-check.ts",
+    "prepublishOnly": "npm run build && npm run typecheck && npm test"
+  },
   "dependencies": {
-    "colby": "^0.2.2",
-    "consola": "^3.2.3",
-    "pacote": "^17.0.6",
-    "prompts": "^2.4.2",
-    "typescript": "^5.3.3",
-    "yargs": "^17.7.2"
+    "@clack/prompts": "^1.9.0",
+    "@jridgewell/remapping": "^2.3.5",
+    "magic-string": "^1.4.5",
+    "oxc-parser": "0.160.0",
+    "oxc-transform": "0.160.0",
+    "unplugin": "^3.7.0"
+  },
+  "peerDependencies": {
+    "@rspack/core": "*",
+    "esbuild": "*",
+    "rollup": "*",
+    "vite": "*",
+    "webpack": "*"
+  },
+  "peerDependenciesMeta": {
+    "@rspack/core": {
+      "optional": true
+    },
+    "esbuild": {
+      "optional": true
+    },
+    "rollup": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    },
+    "webpack": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "@types/pacote": "^11.1.8",
-    "@types/prompts": "^2.4.9",
-    "@types/yargs": "^17.0.32"
+    "@rspack/core": "^2.3.4",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "rollup": "^4.68.9",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "webpack": "^5.113.0"
   }
 }

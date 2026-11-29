@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      # Build first: the scripts' type check imports the built plugin (dist/plugin/*.js).
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:dist
+      - run: npm run test:types
+      - run: npm run test:bundlers
+      # The runtime must not grow without a decision (bench/size-baseline.json; update: npm run size -- --save).
+      - run: npm run size -- --check

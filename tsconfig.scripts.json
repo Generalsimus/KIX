@@ -1,0 +1,12 @@
+{
+  // Scripts run directly with Node (type stripping): only erasable TypeScript syntax.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["scripts", "bench/run.ts"],
+  "exclude": []
+}

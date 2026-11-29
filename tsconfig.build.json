@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "removeComments": false },
+  "include": ["src"],
+  "exclude": ["src/cli/templates/**"]
+}

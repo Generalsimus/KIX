@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "jsx": "preserve",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "types": [],
+    "paths": { "kix": ["../../dist/runtime/index.d.ts"], "kix/svg": ["../../svg.d.ts"] }
+  },
+  "files": ["usage.tsx", "../../svg.d.ts"]
+}
