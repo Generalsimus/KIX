@@ -7,3 +7,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # One pull request per group instead of one per package (fewer merges, fewer releases).
+    groups:
+      dev-dependencies:
+        dependency-type: "development"
+      dependencies:
+        dependency-type: "production"

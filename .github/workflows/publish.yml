@@ -6,6 +6,12 @@ on:
     # Changes to the workflows only: nothing new to publish.
     paths-ignore: [ ".github/**" ]
 
+# One release at a time: runs started by quick merges wait for each other instead of racing
+# for the same version number.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -49,27 +55,29 @@ jobs:
       # master is protected (changes go through pull requests), so the version is not committed
       # back: the next version is the latest on npm + 1 patch, or package.json's version when it
       # was raised by hand (a new minor / major). A tag marks the released commit.
-      - name: Next version
+      - name: Publish with Trusted Publishing
         run: |
           PKG_NAME=$(node -p "require('./package.json').name")
           LATEST=$(npm view "$PKG_NAME" version 2>/dev/null || echo 0.0.0)
-          NEXT=$(LATEST="$LATEST" node -p '
+          VERSION=$(LATEST="$LATEST" node -p '
             const own = require("./package.json").version.split("-")[0].split(".").map(Number);
             const npm = process.env.LATEST.split("-")[0].split(".").map(Number);
             const raised = own[0] !== npm[0] ? own[0] > npm[0] : own[1] !== npm[1] ? own[1] > npm[1] : own[2] > npm[2];
             raised ? own.join(".") : [npm[0], npm[1], npm[2] + 1].join(".")')
-          npm version "$NEXT" --no-git-tag-version --allow-same-version
-          echo "VERSION=$NEXT" >> "$GITHUB_ENV"
-
-      - name: Publish with Trusted Publishing
-        run: |
-          PKG_NAME=$(node -p "require('./package.json').name")
-          PKG_VERSION=$(node -p "require('./package.json').version")
-          if npm view "${PKG_NAME}@${PKG_VERSION}" version 2>/dev/null | grep -qF "$PKG_VERSION"; then
-            echo "Version $PKG_VERSION already published, skipping"
-          else
-            npm publish --provenance --access public
-          fi
+          # npm can lag a few seconds after a publish: if the version is taken, take the next patch.
+          for attempt in 1 2 3 4 5; do
+            npm version "$VERSION" --no-git-tag-version --allow-same-version > /dev/null
+            if OUT=$(npm publish --provenance --access public 2>&1); then
+              echo "$OUT" | tail -3
+              echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "$OUT" | tail -5
+            if ! echo "$OUT" | grep -qiE "E409|cannot publish over|previously published"; then exit 1; fi
+            VERSION=$(V="$VERSION" node -p 'const v = process.env.V.split(".").map(Number); [v[0], v[1], v[2] + 1].join(".")')
+            echo "Version taken, trying $VERSION"
+          done
+          exit 1
 
       - name: Tag the release
         run: |
