@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://kixdev.io/"><img src="./logo.png" alt="KIX" width="160" /></a>
+  <a href="https://generalsimus.github.io/KIX.Doc/"><img src="./logo.png" alt="KIX" width="160" /></a>
 </p>
 
 <h1 align="center">KIX</h1>
@@ -15,8 +15,8 @@
 </p>
 
 <p align="center">
-  <a href="https://kixdev.io/">Website</a> ·
-  <a href="https://kixdev.io/docs/">Documentation</a>
+  <a href="https://generalsimus.github.io/KIX.Doc/">Website</a> ·
+  <a href="https://generalsimus.github.io/KIX.Doc/docs/">Documentation</a>
 </p>
 
 ---

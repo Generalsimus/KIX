@@ -12,7 +12,7 @@ function App() {
   return (
     <div class="contain">
       <h3 class="time">{time}</h3>
-      <a href="https://kixdev.io/" target="_blank">
+      <a href="https://generalsimus.github.io/KIX.Doc/" target="_blank">
         <Logo />
       </a>
     </div>

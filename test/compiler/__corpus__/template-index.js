@@ -11,7 +11,7 @@ function App() {const _$s0 = {};
   }, 1000);
 
   return (
-    _$e("div", ["class", "contain"], void 0, void 0, [_$e("h3", ["class", "time"], void 0, void 0, [_$b(_$s0, "a")]), _$e("a", ["href", "https://kixdev.io/", "target", "_blank"], void 0, void 0, [_$c(Logo)])])
+    _$e("div", ["class", "contain"], void 0, void 0, [_$e("h3", ["class", "time"], void 0, void 0, [_$b(_$s0, "a")]), _$e("a", ["href", "https://generalsimus.github.io/KIX.Doc/", "target", "_blank"], void 0, void 0, [_$c(Logo)])])
   );
 }
 
