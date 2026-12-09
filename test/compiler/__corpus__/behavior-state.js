@@ -142,3 +142,20 @@ function moduleCounter() {
   bumpModule();
   return root.textContent;
 }
+
+describe("code without semicolons", () => {
+  it("a write after a line without `;` still works", () => {const _$s10 = {};
+    const calls: string[] = []
+    const log = (s: string) => calls.push(s)
+    let count = 1;_$s10.a = count;
+    let view = _$e("b", void 0, void 0, void 0, ["Count ", _$b(_$s10, "a")]);_$s10.b = view;
+    const root = mount(_$e("p", void 0, void 0, ["onClick", () => {
+      log("click")
+      ;(count++, _$s10.a = count)
+      ;(_$s10.b = view = _$e("b", void 0, void 0, void 0, ["Count ", _$b(_$s10, "a")]))
+    }], [_$b(_$s10, "b")]))
+    ;(root.firstChild as HTMLElement).click()
+    expect(calls).toEqual(["click"])
+    expect(root.textContent).toBe("Count 2")
+  })
+})

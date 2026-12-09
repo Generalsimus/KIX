@@ -42,3 +42,32 @@ export function directivesEnd(list: AstNode[], fallback = 0): number {
   }
   return end;
 }
+
+/**
+ * Starts of the expression statements that sit in a statement list (a block, the program, a
+ * `switch` case). Code put in front of such a statement may start with `(`.
+ */
+export function statementStarts(program: AstNode): Set<number> {
+  const starts = new Set<number>();
+  const visit = (n: unknown): void => {
+    if (Array.isArray(n)) return n.forEach(visit);
+    if (n === null || typeof n !== "object" || typeof (n as AstNode).type !== "string") return;
+    const node = n as AstNode;
+    const list = node.type === "SwitchCase" ? node.consequent : node.type === "Program" || node.type === "BlockStatement" || node.type === "StaticBlock" ? node.body : null;
+    if (list !== null) for (const st of list) if (st.type === "ExpressionStatement") starts.add(st.start);
+    for (const key in node) if (key !== "parent") visit(node[key]);
+  };
+  visit(program);
+  return starts;
+}
+
+/**
+ * True when a statement starting at `at` needs a `;` in front once it begins with `(`: the code
+ * before it doesn't end with `;`, `{` or `}`, so JavaScript would read `a()\n(b)` as `a()(b)`.
+ * (A comment before it counts as "doesn't end with": an extra `;` there is harmless.)
+ */
+export function needsSemicolonBefore(code: string, at: number): boolean {
+  let i = at - 1;
+  while (i >= 0 && /\s/.test(code[i]!)) i--;
+  return i >= 0 && code[i] !== ";" && code[i] !== "{" && code[i] !== "}";
+}

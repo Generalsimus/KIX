@@ -140,3 +140,20 @@ function moduleCounter() {
   bumpModule();
   return root.textContent;
 }
+
+describe("code without semicolons", () => {
+  it("a write after a line without `;` still works", () => {
+    const calls: string[] = []
+    const log = (s: string) => calls.push(s)
+    let count = 1
+    let view = <b>Count {count}</b>
+    const root = mount(<p onClick={() => {
+      log("click")
+      count++
+      view = <b>Count {count}</b>
+    }}>{view}</p>)
+    ;(root.firstChild as HTMLElement).click()
+    expect(calls).toEqual(["click"])
+    expect(root.textContent).toBe("Count 2")
+  })
+})

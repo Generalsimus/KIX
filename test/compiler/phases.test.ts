@@ -112,6 +112,14 @@ describe("compiler phases", () => {
     expect(out).toContain("(_$s0.a = n = 2)");
   });
 
+  it("tracked-writes: code without semicolons stays code without surprises (ASI)", () => {
+    // `go()⏎n++` must not become `go()(n++, …)`: a `;` goes in front only where it is needed.
+    const out = edited(`let n = 0\nconst f = () => {\n  go()\n  n++\n  n = 2\n}\nif (x) n++\nconst v = <p>{n}</p>`, trackedWrites);
+    expect(out).toContain("go()\n  ;(n++, _$s0.a = n)\n  ;(_$s0.a = n = 2)");
+    expect(out).toContain("if (x) (n++, _$s0.a = n)");
+    expect(edited(`let n = 0; n++; <p>{n}</p>`, trackedWrites)).toContain("n = 0; (n++, _$s0.a = n)");
+  });
+
   it("state-objects: declarations, parameters, loop bodies", () => {
     expect(edited(`let n = 0; n++; <p>{n}</p>`, stateObjects)).toContain("let n = 0;;_$s0.a = n;");
     expect(edited(`function F(x) { x++; return <p>{x}</p>; }`, stateObjects)).toContain("const _$s0 = {a: x};");
