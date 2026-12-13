@@ -93,8 +93,8 @@
     "@clack/prompts": "^1.9.0",
     "@jridgewell/remapping": "^2.3.5",
     "magic-string": "^1.4.5",
-    "oxc-parser": "0.161.0",
-    "oxc-transform": "0.161.0",
+    "oxc-parser": "0.162.0",
+    "oxc-transform": "0.162.0",
     "unplugin": "^3.7.0"
   },
   "peerDependencies": {
